@@ -1,0 +1,27 @@
+name: Update Draw Things server
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: drawthings-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release and update formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/update.sh
+      - name: Commit only the updated formula
+        run: |
+          git add Formula/drawthings-server.rb
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update Draw Things gRPC server'
+          git push origin HEAD:main
