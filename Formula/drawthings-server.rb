@@ -19,11 +19,6 @@ class DrawthingsServer < Formula
       base="$HOME/.drawthings"
       umask 077
       mkdir -p "$base/models"
-      if [[ ! -e "$base/server.key" ]]; then
-        ( set -C; /usr/bin/openssl rand -hex 24 > "$base/server.key" )
-      fi
-      key=$(cat "$base/server.key")
-      [[ -n "$key" ]] || { echo "Missing shared secret" >&2; exit 1; }
       if [[ -f "$base/address" ]]; then
         ip=$(cat "$base/address")
       else
@@ -35,7 +30,7 @@ class DrawthingsServer < Formula
         *) echo "Set a private LAN IPv4 in $base/address" >&2; exit 1 ;;
       esac
       echo "Draw Things gRPC $ip:7859"
-      exec "$binary" "$base/models" --address "$ip" --port 7859 --name "Mac Studio" --model-browser --shared-secret "$key"
+      exec "$binary" "$base/models" --address "$ip" --port 7859 --name "Mac Studio" --model-browser
     EOS
     chmod 0755, bin/"drawthings-server"
   end
